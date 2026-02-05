@@ -63,20 +63,43 @@
     <p id="message"></p>
   </div>
   <script>
-    function login(){
-      let user = document.getElementById("username").value;
-      let pass = document.getElementById("password").value;
-      let message = document.getElementById("message");
-      let correctUser = "admin";
-      let correctPass = "1234";
-      if(user === correctUser && pass == correctPass){
-        message.textContent = "Login successful!";
-        message.className = "success";
-      }else{
-        message.textContent = "invalid username or password!";
-        message.classNmae  = "error";
-      }
+async function login(){
+  let user = document.getElementById("username").value;
+  let pass = document.getElementById("password").value;
+  let message = document.getElementById("message");
+
+  if(!user || !pass){
+    message.textContent = "Please fill all fields";
+    message.className = "error";
+    return;
+  }
+
+  try{
+    const response = await fetch("http://localhost:8080/login", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        username: user,
+        password: pass
+      })
+    });
+
+    const data = await response.json();
+
+    if(response.ok){
+      message.textContent = data.message;
+      message.className = "success";
+    }else{
+      message.textContent = data.message;
+      message.className = "error";
     }
-  </script>
+  }catch(err){
+    message.textContent = "Server error";
+    message.className = "error";
+  }
+}
+</script>
 </body>
 </html>
